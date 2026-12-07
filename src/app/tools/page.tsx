@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
+import { CopyCommand } from "@/components/ui/CopyCommand";
 import { siteConfig } from "@/lib/site.config";
 
 export const metadata = buildMetadata({
@@ -55,8 +56,6 @@ const cliSchema = {
 
 const heading = "font-display text-3xl sm:text-4xl font-medium tracking-tight text-ink-950 dark:text-white text-balance";
 const label = "font-mono text-xs uppercase tracking-[0.18em] text-ink-400 dark:text-ink-500";
-const codeBlock =
-  "mt-2 overflow-x-auto rounded-xl border border-ink-200 dark:border-ink-700 bg-ink-950 dark:bg-black p-4 text-sm text-ink-50";
 
 export default function ToolsPage() {
   return (
@@ -82,15 +81,11 @@ export default function ToolsPage() {
         <div className="mt-8 space-y-6 max-w-2xl">
           <div>
             <p className={label}>Linux and macOS</p>
-            <pre className={codeBlock}>
-              <code>curl -fsSL https://get.samsec.com.ng | sh</code>
-            </pre>
+            <CopyCommand command="curl -fsSL https://get.samsec.com.ng | sh" />
           </div>
           <div>
             <p className={label}>Windows (PowerShell)</p>
-            <pre className={codeBlock}>
-              <code>irm https://get.samsec.com.ng/install.ps1 | iex</code>
-            </pre>
+            <CopyCommand command="irm https://get.samsec.com.ng/install.ps1 | iex" />
           </div>
         </div>
         <p className="mt-6 text-sm leading-relaxed text-ink-500 dark:text-ink-400 max-w-2xl">
