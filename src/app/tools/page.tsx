@@ -78,18 +78,37 @@ export default function ToolsPage() {
 
       <Section id="install" border={false} className="pt-0">
         <h2 className={heading}>Install</h2>
-        <div className="mt-8 space-y-6 max-w-2xl">
+        <div className="mt-8 space-y-7 max-w-2xl">
           <div>
-            <p className={label}>Linux and macOS</p>
+            <p className={label}>Debian, Ubuntu, Kali (APT)</p>
+            <CopyCommand
+              command={`curl -fsSL https://get.samsec.com.ng/apt/key.asc | sudo gpg --dearmor -o /usr/share/keyrings/samsec.gpg
+echo "deb [signed-by=/usr/share/keyrings/samsec.gpg] https://get.samsec.com.ng/apt stable main" | sudo tee /etc/apt/sources.list.d/samsec.list
+sudo apt update && sudo apt install samsec`}
+            />
+            <p className="mt-2 text-xs text-ink-400 dark:text-ink-500">
+              After this one-time setup, <code className="font-mono">apt upgrade</code> keeps samsec current.
+            </p>
+          </div>
+          <div>
+            <p className={label}>macOS and Linux (Homebrew)</p>
+            <CopyCommand command="brew install https://get.samsec.com.ng/brew/samsec.rb" />
+          </div>
+          <div>
+            <p className={label}>Windows (Scoop)</p>
+            <CopyCommand command="scoop install https://get.samsec.com.ng/scoop/samsec.json" />
+          </div>
+          <div>
+            <p className={label}>Any Linux or macOS (script)</p>
             <CopyCommand command="curl -fsSL https://get.samsec.com.ng | sh" />
           </div>
           <div>
-            <p className={label}>Windows (PowerShell)</p>
+            <p className={label}>Windows (PowerShell script)</p>
             <CopyCommand command="irm https://get.samsec.com.ng/install.ps1 | iex" />
           </div>
         </div>
         <p className="mt-6 text-sm leading-relaxed text-ink-500 dark:text-ink-400 max-w-2xl">
-          The installer drops a single <code className="font-mono">samsec</code> binary onto your PATH. Run{" "}
+          Every method installs a single <code className="font-mono">samsec</code> binary onto your PATH. Run{" "}
           <code className="font-mono">samsec --help</code> afterwards to see every command and flag.
         </p>
       </Section>
