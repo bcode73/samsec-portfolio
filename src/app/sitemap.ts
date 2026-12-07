@@ -16,6 +16,7 @@ const staticPaths = [
   "/adr",
   "/projects",
   "/open-source",
+  "/tools",
   "/speaking",
   "/press",
   "/timeline",
