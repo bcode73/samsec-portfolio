@@ -24,6 +24,8 @@ const commands: { name: string; summary: string }[] = [
   { name: "fuzz", summary: "Content and endpoint discovery against a web root" },
   { name: "perms", summary: "DNS permutation with wildcard filtering" },
   { name: "api", summary: "API weakness scan with gated, audited exploitation" },
+  { name: "proxy", summary: "Intercepting HTTP/HTTPS proxy with history, live edit, and AI request rewrite" },
+  { name: "repeat", summary: "Replay and modify a request captured by the proxy" },
   { name: "scan", summary: "Port scan with service fingerprinting and banner grabbing" },
   { name: "tlsscan", summary: "TLS versions, ciphers, and certificate review" },
   { name: "audit", summary: "HTTP security headers and TLS configuration" },
@@ -116,7 +118,7 @@ sudo apt update && sudo apt install samsec`}
       <Section>
         <h2 className={heading}>What it does</h2>
         <p className="mt-4 max-w-2xl text-ink-500 dark:text-ink-400 leading-relaxed">
-          Thirteen commands for external reconnaissance and web and API assessment, all built on one engine with shared
+          Fifteen commands for external reconnaissance and web and API assessment, all built on one engine with shared
           operational security controls: proxy support, rate limiting, jitter, and scope enforcement.
         </p>
         <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
