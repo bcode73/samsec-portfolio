@@ -106,6 +106,13 @@ export const siteConfig = {
     },
   ],
 
+  // Static-site form handling via Web3Forms. The access key is a public,
+  // client-side key by design (safe to ship in the bundle); submissions are
+  // delivered to the account's email.
+  forms: {
+    web3formsKey: "c0773083-b8ed-4311-921e-2bc852d6e675",
+  },
+
   // Brand-level social channels, shown in the footer and contact page.
   social: {
     github: "https://github.com/bcode73",
