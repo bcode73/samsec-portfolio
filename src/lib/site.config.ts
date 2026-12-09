@@ -14,12 +14,20 @@ export const siteConfig = {
   person: {
     name: "Samuel Omobusuyi",
     jobTitle: "AI Security Engineer & Founder",
-    alternateName: "Omobusuyi Samuel",
+    alternateName: ["Omobusuyi Samuel", "Samuel Omobusuyi (SamSec)"],
+    disambiguatingDescription:
+      "Nigerian AI security engineer and founder of SamSec (Samuel Omobusuyi Technologies Limited, RC 9992805), creator of the open-source samsec security CLI. Not to be confused with others of the same name.",
     givenName: "Samuel",
     familyName: "Omobusuyi",
     email: "studio@samsec.com.ng",
     image: "/images/samuel-omobusuyi.webp",
-    sameAs: ["https://github.com/bcode73", "https://www.linkedin.com/in/samsecai"],
+    sameAs: [
+      "https://github.com/bcode73",
+      "https://www.linkedin.com/in/samsecai",
+      "https://x.com/samsecai",
+      "https://www.instagram.com/samsec.io",
+      "https://www.tiktok.com/@samsec.io",
+    ],
     nationality: "Nigeria",
     worksFor: "SamSec",
   },

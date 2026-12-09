@@ -72,6 +72,7 @@ export function personSchema() {
     "@id": entityIds.person,
     name: siteConfig.person.name,
     alternateName: siteConfig.person.alternateName,
+    disambiguatingDescription: siteConfig.person.disambiguatingDescription,
     givenName: siteConfig.person.givenName,
     familyName: siteConfig.person.familyName,
     jobTitle: siteConfig.person.jobTitle,
