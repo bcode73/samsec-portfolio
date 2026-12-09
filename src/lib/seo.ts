@@ -122,6 +122,24 @@ export function organizationSchema() {
   };
 }
 
+// Other ventures under the same legal entity. Each is its own Organization,
+// founded by the same Person and sharing the same parent organization, so the
+// knowledge graph ties every venture back to one founder.
+export function venturesSchema() {
+  return siteConfig.ventures.map((venture) => ({
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${venture.url}/#organization`,
+    name: venture.name,
+    legalName: venture.legalName,
+    url: venture.url,
+    description: venture.description,
+    founder: { "@id": entityIds.person },
+    parentOrganization: { "@id": entityIds.organization },
+    ...(venture.sameAs.length ? { sameAs: venture.sameAs } : {}),
+  }));
+}
+
 export function websiteSchema() {
   return {
     "@context": "https://schema.org",

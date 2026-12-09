@@ -70,6 +70,39 @@ export const siteConfig = {
     operatingSystem: "iOS",
   },
 
+  // Other ventures operated under the same legal entity
+  // (Samuel Omobusuyi Technologies Limited). Emitted as Organization
+  // entities founded by the same Person, so search engines connect every
+  // venture back to one founder.
+  ventures: [
+    {
+      name: "SamSec Studio",
+      legalName: "Samuel Omobusuyi Technologies Limited",
+      url: "https://samsec-studio.com",
+      description:
+        "Lagos-based software studio building custom websites, web apps, mobile apps, SaaS products, and automation for startups and growing businesses.",
+      sameAs: [] as string[],
+    },
+    {
+      name: "Vokart",
+      legalName: "Samuel Omobusuyi Technologies Limited",
+      url: "https://vokart.ng",
+      description:
+        "Nigerian online marketplace for buying and selling items, services, and food, with secure in-app payments.",
+      sameAs: [
+        "https://www.instagram.com/vokart.ng",
+        "https://www.tiktok.com/@vokart.ng",
+      ],
+    },
+    {
+      name: "Trenbik",
+      legalName: "Samuel Omobusuyi Technologies Limited",
+      url: "https://trenbik.com",
+      description: "AI-powered social media management platform.",
+      sameAs: [] as string[],
+    },
+  ],
+
   // Brand-level social channels, shown in the footer and contact page.
   social: {
     github: "https://github.com/bcode73",
