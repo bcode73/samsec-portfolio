@@ -51,6 +51,7 @@ export const siteConfig = {
       "https://www.tiktok.com/@samsec.io",
       "https://www.wikidata.org/wiki/Q142437318",
       "https://www.crunchbase.com/organization/samsec-bc7b",
+      "https://www.linkedin.com/company/thesamsec",
     ],
   },
 
