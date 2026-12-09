@@ -27,6 +27,7 @@ export const siteConfig = {
       "https://x.com/samsecai",
       "https://www.instagram.com/samsec.io",
       "https://www.tiktok.com/@samsec.io",
+      "https://www.wikidata.org/wiki/Q142437832",
     ],
     nationality: "Nigeria",
     worksFor: "SamSec",
@@ -48,6 +49,8 @@ export const siteConfig = {
       "https://x.com/samsecai",
       "https://www.instagram.com/samsec.io",
       "https://www.tiktok.com/@samsec.io",
+      "https://www.wikidata.org/wiki/Q142437318",
+      "https://www.crunchbase.com/organization/samsec-bc7b",
     ],
   },
 
