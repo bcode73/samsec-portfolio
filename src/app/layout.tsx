@@ -3,7 +3,7 @@ import { Fraunces } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { siteConfig } from "@/lib/site.config";
-import { personSchema, organizationSchema, websiteSchema } from "@/lib/seo";
+import { personSchema, organizationSchema, websiteSchema, venturesSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Header } from "@/components/layout/Header";
@@ -103,7 +103,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd
           data={{
             "@context": "https://schema.org",
-            "@graph": [personSchema(), organizationSchema(), websiteSchema()],
+            "@graph": [personSchema(), organizationSchema(), websiteSchema(), ...venturesSchema()],
           }}
         />
         <ThemeProvider>
