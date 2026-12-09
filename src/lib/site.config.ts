@@ -34,6 +34,7 @@ export const siteConfig = {
       "https://dev.to/samsec",
       "https://about.me/samsec",
       "https://wellfound.com/u/samuel-omobusuyi",
+      "https://www.indiehackers.com/samsec",
     ],
     nationality: "Nigeria",
     worksFor: "SamSec",
