@@ -28,6 +28,8 @@ export const siteConfig = {
       "https://www.instagram.com/samsec.io",
       "https://www.tiktok.com/@samsec.io",
       "https://www.wikidata.org/wiki/Q142437832",
+      "https://www.crunchbase.com/person/samuel-omobusuyi",
+      "https://gravatar.com/samuelsuccesss",
     ],
     nationality: "Nigeria",
     worksFor: "SamSec",
