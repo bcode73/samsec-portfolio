@@ -31,6 +31,7 @@ export const siteConfig = {
       "https://www.crunchbase.com/person/samuel-omobusuyi",
       "https://gravatar.com/samuelsuccesss",
       "https://www.f6s.com/member/samuel-omobusuyi",
+      "https://dev.to/samsec",
     ],
     nationality: "Nigeria",
     worksFor: "SamSec",
