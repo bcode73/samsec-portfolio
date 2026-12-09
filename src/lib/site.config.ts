@@ -32,6 +32,7 @@ export const siteConfig = {
       "https://gravatar.com/samuelsuccesss",
       "https://www.f6s.com/member/samuel-omobusuyi",
       "https://dev.to/samsec",
+      "https://about.me/samsec",
     ],
     nationality: "Nigeria",
     worksFor: "SamSec",
