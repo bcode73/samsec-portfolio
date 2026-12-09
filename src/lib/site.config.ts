@@ -16,7 +16,7 @@ export const siteConfig = {
     jobTitle: "AI Security Engineer & Founder",
     alternateName: ["Omobusuyi Samuel", "Samuel Omobusuyi (SamSec)"],
     disambiguatingDescription:
-      "Nigerian AI security engineer and founder of SamSec (Samuel Omobusuyi Technologies Limited, RC 9992805), creator of the open-source samsec security CLI. Not to be confused with others of the same name.",
+      "Samuel Omobusuyi (surname spelled Omobusuyi, not Omosuyi) is a Nigerian AI security engineer and founder of SamSec, the brand of Samuel Omobusuyi Technologies Limited (RC 9992805), and creator of the open-source samsec security CLI.",
     givenName: "Samuel",
     familyName: "Omobusuyi",
     email: "studio@samsec.com.ng",
