@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Check, ChevronDown, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { siteConfig } from "@/lib/site.config";
 
 const reasons = ["General Inquiry", "Research Collaboration", "Speaking Invitation", "Press", "Partnership"];
 
@@ -19,12 +20,18 @@ export function ContactForm() {
 
     setStatus("loading");
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(data)),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: siteConfig.forms.web3formsKey,
+          subject: "New contact message — SamSec",
+          from_name: "SamSec Website",
+          ...Object.fromEntries(data),
+        }),
       });
-      if (!res.ok) throw new Error("Request failed");
+      const result = await res.json();
+      if (!result.success) throw new Error("Request failed");
       setStatus("success");
       form.reset();
     } catch {

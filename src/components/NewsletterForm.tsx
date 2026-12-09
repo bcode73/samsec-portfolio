@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { siteConfig } from "@/lib/site.config";
 
 export function NewsletterForm() {
   const [email, setEmail] = useState("");
@@ -13,12 +14,18 @@ export function NewsletterForm() {
     setStatus("loading");
 
     try {
-      const res = await fetch("/api/subscribe", {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: siteConfig.forms.web3formsKey,
+          subject: "New newsletter subscriber — SamSec",
+          from_name: "SamSec Newsletter",
+          email,
+        }),
       });
-      if (!res.ok) throw new Error("Request failed");
+      const data = await res.json();
+      if (!data.success) throw new Error("Request failed");
       setStatus("success");
       setEmail("");
     } catch {
