@@ -30,6 +30,7 @@ export const siteConfig = {
       "https://www.wikidata.org/wiki/Q142437832",
       "https://www.crunchbase.com/person/samuel-omobusuyi",
       "https://gravatar.com/samuelsuccesss",
+      "https://www.f6s.com/member/samuel-omobusuyi",
     ],
     nationality: "Nigeria",
     worksFor: "SamSec",
