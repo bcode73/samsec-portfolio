@@ -33,6 +33,7 @@ export const siteConfig = {
       "https://www.f6s.com/member/samuel-omobusuyi",
       "https://dev.to/samsec",
       "https://about.me/samsec",
+      "https://wellfound.com/u/samuel-omobusuyi",
     ],
     nationality: "Nigeria",
     worksFor: "SamSec",
