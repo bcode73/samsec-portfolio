@@ -128,7 +128,7 @@ export const siteConfig = {
     { label: "Research", href: "/research" },
     { label: "Engineering Notes", href: "/notes" },
     { label: "Projects", href: "/projects" },
-    { label: "Tools", href: "/tools" },
+    { label: "Tools", href: "/open-source" },
     { label: "Contact", href: "/contact" },
   ] as const,
 
