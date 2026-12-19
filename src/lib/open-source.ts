@@ -18,7 +18,7 @@ export const openSourceProjects: OpenSourceProject[] = [
   {
     name: "samsec-lab",
     description:
-      "An offline-first, single-binary training lab for LLM and AI security \u2014 a \u201cDVWA for LLMs.\u201d Hands-on levels covering prompt injection, RAG poisoning, insecure tool calling and guardrail design, all running locally with no API key or GPU.",
+      "An offline-first, single-binary training lab for LLM and AI security, a \u201cDVWA for LLMs.\u201d Hands-on levels covering prompt injection, RAG poisoning, insecure tool calling and guardrail design, all running locally with no API key or GPU.",
     href: "/lab",
     language: "Go",
     status: "Active",

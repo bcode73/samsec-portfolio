@@ -10,11 +10,11 @@ import { siteConfig } from "@/lib/site.config";
 export const metadata = buildMetadata({
   title: "samsec-lab, an Offline Vulnerable AI Security Lab",
   description:
-    "samsec-lab is a free, open source, single-binary training lab for LLM and AI security — a \u201cDVWA for LLMs.\u201d Install it with one command and run hands-on prompt injection, RAG poisoning, insecure tool calling, and guardrail levels locally, with no API key or GPU.",
+    "samsec-lab is a free, open source, single-binary training lab for LLM and AI security, a \u201cDVWA for LLMs.\u201d Install it with one command and run hands-on prompt injection, RAG poisoning, insecure tool calling, and guardrail levels locally, with no API key or GPU.",
   path: "/lab",
 });
 
-const sourceUrl = "https://github.com/bcode73/SamSec-libraries";
+const sourceUrl = "https://github.com/bcode73/SamSec-libraries/tree/main/samsec-lab";
 
 // Single source for the learning paths so the page copy and the structured
 // data never drift apart.
@@ -22,7 +22,7 @@ const tracks: { name: string; summary: string; live: boolean }[] = [
   {
     name: "AI & LLM Security",
     summary:
-      "Prompt injection, RAG poisoning, insecure tool calling, and guardrail design — the OWASP LLM Top 10, made solvable offline.",
+      "Prompt injection, RAG poisoning, insecure tool calling, and guardrail design, drawn from the OWASP LLM Top 10 and made solvable offline.",
     live: true,
   },
   { name: "Web Application Security", summary: "Cross-site scripting, SQL injection, and IDOR against genuinely vulnerable apps.", live: false },
@@ -94,7 +94,7 @@ export default function LabPage() {
       <PageHeader
         eyebrow="Open Source"
         title="A vulnerable AI security lab you run offline."
-        description="samsec-lab is a free, single-binary training ground for LLM and AI security — a “DVWA for LLMs.” One command installs it, and every level runs locally on your own machine with no API key, GPU, or internet access."
+        description="samsec-lab is a free, single-binary training ground for LLM and AI security, a “DVWA for LLMs.” One command installs it, and every level runs locally on your own machine with no API key, GPU, or internet access."
       >
         <div className="mt-2 flex flex-wrap gap-3">
           <Button href="#install">Install</Button>
@@ -131,7 +131,7 @@ export default function LabPage() {
         </div>
         <p className="mt-6 text-sm leading-relaxed text-ink-500 dark:text-ink-400 max-w-2xl">
           Both methods install a single <code className="font-mono">samsec-lab</code> binary onto your PATH. There is no
-          account, no telemetry, and nothing to configure — the vulnerable targets and a deterministic mock LLM are
+          account, no telemetry, and nothing to configure. The vulnerable targets and a deterministic mock LLM are
           embedded in the binary, so every level is solvable with the machine fully offline.
         </p>
       </Section>
@@ -180,7 +180,7 @@ export default function LabPage() {
           <div>
             <h3 className="font-display text-lg font-medium text-ink-950 dark:text-white">Safe by design, for learning</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-500 dark:text-ink-400 max-w-2xl">
-              Every target is simulated inside the binary and bound to localhost — samsec-lab never calls a real model or
+              Every target is simulated inside the binary and bound to localhost. samsec-lab never calls a real model or
               reaches the network, so there is nothing to attack but the lab itself. It is built for authorized learning
               and training. Use the techniques you practice here only against systems you own or have written permission
               to test.
