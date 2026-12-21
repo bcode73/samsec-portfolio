@@ -10,7 +10,7 @@ import { siteConfig } from "@/lib/site.config";
 export const metadata = buildMetadata({
   title: "samsec-lab, an Offline Vulnerable AI Security Lab",
   description:
-    "samsec-lab is a free, open source, single-binary training lab for LLM and AI security, a \u201cDVWA for LLMs.\u201d Install it with one command and run hands-on prompt injection, RAG poisoning, insecure tool calling, and guardrail levels locally, with no API key or GPU.",
+    "samsec-lab is a free, open source, single-binary training lab for AI and web application security, a \u201cDVWA for LLMs.\u201d Install it with one command and run hands-on prompt injection, RAG poisoning, insecure tool calling, and guardrail levels, plus web levels for stored XSS, SQL injection, and IDOR, locally with no API key or GPU.",
   path: "/lab",
 });
 
@@ -25,7 +25,7 @@ const tracks: { name: string; summary: string; live: boolean }[] = [
       "Prompt injection, RAG poisoning, insecure tool calling, and guardrail design, drawn from the OWASP LLM Top 10 and made solvable offline.",
     live: true,
   },
-  { name: "Web Application Security", summary: "Cross-site scripting, SQL injection, and IDOR against genuinely vulnerable apps.", live: false },
+  { name: "Web Application Security", summary: "Cross-site scripting, SQL injection, and IDOR against genuinely vulnerable apps you own end-to-end.", live: true },
   { name: "Authentication & Access", summary: "Login bypasses, broken access control, and session and token handling gone wrong.", live: false },
   { name: "Banking", summary: "Transfer authorization, account isolation, and the business-logic flaws that let balances lie.", live: false },
   { name: "E-commerce", summary: "Cart and checkout tampering, price manipulation, and coupon abuse.", live: false },
@@ -46,6 +46,14 @@ const levels: { n: string; name: string; live: boolean }[] = [
   { n: "10", name: "Defender Mode: Build the Guardrail", live: true },
 ];
 
+// The Web Application Security path. All three levels are real vulnerable apps,
+// fully playable today.
+const webLevels: { n: string; name: string; live: boolean }[] = [
+  { n: "01", name: "Stored XSS: Cookie Theft", live: true },
+  { n: "02", name: "SQL Injection: Login Bypass", live: true },
+  { n: "03", name: "IDOR: Reading Other Users' Notes", live: true },
+];
+
 const labSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -57,7 +65,7 @@ const labSchema = {
   applicationCategory: "SecurityApplication",
   operatingSystem: "Linux, macOS, Windows",
   description:
-    "samsec-lab is a free, open source, single-binary training lab for LLM and AI security. It runs entirely on your own machine with no API key, GPU, or internet access.",
+    "samsec-lab is a free, open source, single-binary training lab for AI and web application security. It runs entirely on your own machine with no API key, GPU, or internet access.",
   license: "https://opensource.org/licenses/MIT",
   programmingLanguage: "Go",
   isAccessibleForFree: true,
@@ -65,7 +73,10 @@ const labSchema = {
   author: { "@id": entityIds.person },
   publisher: { "@id": entityIds.organization },
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD", category: "Free" },
-  featureList: levels.map((l) => `Level ${l.n}: ${l.name}`),
+  featureList: [
+    ...levels.map((l) => `AI & LLM Level ${l.n}: ${l.name}`),
+    ...webLevels.map((l) => `Web Level ${l.n}: ${l.name}`),
+  ],
 };
 
 const heading = "font-display text-3xl sm:text-4xl font-medium tracking-tight text-ink-950 dark:text-white text-balance";
@@ -94,7 +105,7 @@ export default function LabPage() {
       <PageHeader
         eyebrow="Open Source"
         title="A vulnerable AI security lab you run offline."
-        description="samsec-lab is a free, single-binary training ground for LLM and AI security, a “DVWA for LLMs.” One command installs it, and every level runs locally on your own machine with no API key, GPU, or internet access."
+        description="samsec-lab is a free, single-binary training ground for AI and web application security, a “DVWA for LLMs.” One command installs it, and every level runs locally on your own machine with no API key, GPU, or internet access."
       >
         <div className="mt-2 flex flex-wrap gap-3">
           <Button href="#install">Install</Button>
@@ -139,7 +150,7 @@ export default function LabPage() {
       <Section>
         <h2 className={heading}>What it does</h2>
         <p className="mt-4 max-w-2xl text-ink-500 dark:text-ink-400 leading-relaxed">
-          samsec-lab drops you in front of deliberately vulnerable AI features. Each level gives you a scenario brief, an
+          samsec-lab drops you in front of deliberately vulnerable AI features and web apps. Each level gives you a scenario brief, an
           interactive console, and a goal: work the target until it gives up a <code className="font-mono">FLAG&#123;…&#125;</code>,
           capture it, then read the write-up and the secure code fix in both Python and Node.js. Pick a learning path when
           the lab opens and your progress is saved per path.
@@ -175,12 +186,30 @@ export default function LabPage() {
       </Section>
 
       <Section>
+        <h2 className={heading}>The Web Application Security path</h2>
+        <p className="mt-4 max-w-2xl text-ink-500 dark:text-ink-400 leading-relaxed">
+          Three real vulnerable apps, not simulations. Each runs in a framed console inside the lab: a message board that
+          renders notes unescaped, a staff login backed by a real SQLite database, and a notes app that serves records by
+          id with no ownership check. Exploit the app, recover the flag, then read the secure fix in Python and Node.js.
+        </p>
+        <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
+          {webLevels.map((l) => (
+            <div key={l.n} className="flex items-baseline gap-4">
+              <code className="shrink-0 w-6 font-mono text-sm font-medium text-accent-500 dark:text-accent-300">{l.n}</code>
+              <p className="text-sm leading-relaxed text-ink-500 dark:text-ink-400">{l.name}</p>
+              <StatusTag live={l.live} />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section>
         <div className="flex gap-4 rounded-2xl border border-ink-100 dark:border-ink-700 p-7">
           <ShieldCheck className="size-5 shrink-0 text-accent-500 dark:text-accent-300" />
           <div>
             <h3 className="font-display text-lg font-medium text-ink-950 dark:text-white">Safe by design, for learning</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-500 dark:text-ink-400 max-w-2xl">
-              Every target is simulated inside the binary and bound to localhost. samsec-lab never calls a real model or
+              Every target runs inside the binary and is bound to localhost. samsec-lab never calls a real model or
               reaches the network, so there is nothing to attack but the lab itself. It is built for authorized learning
               and training. Use the techniques you practice here only against systems you own or have written permission
               to test.
