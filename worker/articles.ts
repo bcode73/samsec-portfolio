@@ -1,56 +1,52 @@
 import { json } from "./utils";
 import type { Env } from "./env";
 
-const CONTENT_TYPES = ["research", "notes", "perspectives", "adr"] as const;
-type ContentType = (typeof CONTENT_TYPES)[number];
+export const CONTENT_TYPES = ["research", "notes", "perspectives", "adr"] as const;
+export type ContentType = (typeof CONTENT_TYPES)[number];
 
-const DEFAULT_REPO = "bcode73/samsec-portfolio";
-const DEFAULT_BRANCH = "main";
-const GITHUB_API = "https://api.github.com";
-const USER_AGENT = "samsec-portfolio-worker";
-
-interface ArticlePayload {
+export interface Article {
   type: ContentType;
+  slug: string;
   title: string;
   description: string;
-  body: string;
-  category?: string;
-  tags?: string[];
+  category: string;
+  tags: string[];
   keyConcepts?: string[];
-  difficulty?: "Beginner" | "Intermediate" | "Advanced";
-  date?: string;
-  slug?: string;
-  // ADR-only extras.
-  number?: string;
-  status?: "Proposed" | "Accepted" | "Superseded" | "Deprecated";
-  relatedDecisions?: string[];
+  body: string;
+  date: string;
+  draft: boolean;
+  createdAt: string;
+}
+
+// Metadata stored alongside each KV entry, so list() can build index pages
+// without reading every value.
+interface ArticleMeta {
+  title: string;
+  description: string;
+  date: string;
+  category: string;
+  tags: string[];
+  draft: boolean;
+}
+
+const SITE = "https://samsec.com.ng";
+
+function kvKey(type: string, slug: string): string {
+  return `post:${type}:${slug}`;
 }
 
 /**
- * POST /api/articles — create a new article (MDX) from AI-generated JSON.
+ * POST /api/articles — publish an article to the KV store.
  *
- * The site is a static export, so there is no live content store to write to.
- * Instead this endpoint commits a new `.mdx` file to the GitHub repo via the
- * Contents API; the push triggers Cloudflare's auto-deploy and the article
- * rebuilds through the normal pipeline.
- *
- * Articles are ALWAYS created with `draft: true` — they stay hidden in
- * production until a human flips the flag. This endpoint cannot publish a
- * live article on its own, by design.
+ * The article goes live immediately: no git commit, no rebuild. The worker
+ * serves it dynamically at /<type>/<slug>. Pass "draft": true to stage it
+ * hidden instead (it still lives in KV but is not served publicly).
  */
 export async function handleArticles(request: Request, env: Env): Promise<Response> {
-  // --- Auth -----------------------------------------------------------------
-  if (!env.ARTICLES_API_TOKEN) {
-    return json({ error: "Article publishing is not configured" }, 501);
-  }
-  if (!env.GITHUB_TOKEN) {
-    return json({ error: "Article publishing is not configured (missing GitHub token)" }, 501);
-  }
-  if (!isAuthorized(request, env.ARTICLES_API_TOKEN)) {
-    return json({ error: "Unauthorized" }, 401);
-  }
+  if (!env.ARTICLES_API_TOKEN) return json({ error: "Article publishing is not configured" }, 501);
+  if (!env.ARTICLES_KV) return json({ error: "Article store (KV) is not bound" }, 501);
+  if (!isAuthorized(request, env.ARTICLES_API_TOKEN)) return json({ error: "Unauthorized" }, 401);
 
-  // --- Parse + validate -----------------------------------------------------
   let payload: Record<string, unknown>;
   try {
     payload = (await request.json()) as Record<string, unknown>;
@@ -59,64 +55,140 @@ export async function handleArticles(request: Request, env: Env): Promise<Respon
   }
 
   const parsed = validate(payload);
-  if ("error" in parsed) {
-    return json({ error: parsed.error }, 400);
-  }
-  const article = parsed.value;
+  if ("error" in parsed) return json({ error: parsed.error }, 400);
+  const input = parsed.value;
 
-  // --- Resolve repo target --------------------------------------------------
-  const repo = env.GITHUB_REPO || DEFAULT_REPO;
-  const branch = env.GITHUB_BRANCH || DEFAULT_BRANCH;
+  const baseSlug = input.slug || slugify(input.title);
+  if (!baseSlug) return json({ error: "Could not derive a valid slug from title/slug" }, 400);
 
-  const baseSlug = article.slug || slugify(article.title);
-  if (!baseSlug) {
-    return json({ error: "Could not derive a valid slug from title/slug" }, 400);
-  }
-
-  // --- Find a free slug (avoid overwriting an existing file) ---------------
+  // Find a free slug within this type (avoid overwriting an existing article).
   let slug = baseSlug;
-  let path = filePath(article.type, slug);
   for (let i = 2; i <= 6; i++) {
-    const exists = await fileExists(repo, branch, path, env.GITHUB_TOKEN);
-    if (exists === null) {
-      return json({ error: "Could not reach GitHub to check for an existing file" }, 502);
-    }
-    if (!exists) break;
+    const existing = await env.ARTICLES_KV.get(kvKey(input.type, slug));
+    if (existing === null) break;
+    if (i === 6) return json({ error: "A post with this slug already exists" }, 409);
     slug = `${baseSlug}-${i}`;
-    path = filePath(article.type, slug);
-    if (i === 6) {
-      return json({ error: "A file with this slug already exists" }, 409);
-    }
   }
 
-  // --- Build the MDX file + commit -----------------------------------------
-  const mdx = buildMdx(article, slug);
-  const commit = await commitFile(repo, branch, path, mdx, article.title, env.GITHUB_TOKEN);
-  if (!commit.ok) {
-    return json({ error: "Failed to commit article", detail: commit.detail }, 502);
-  }
+  const now = new Date().toISOString();
+  const article: Article = {
+    type: input.type,
+    slug,
+    title: input.title,
+    description: input.description,
+    category: input.category || "General",
+    tags: input.tags ?? [],
+    keyConcepts: input.keyConcepts,
+    body: input.body,
+    date: input.date || now.slice(0, 10),
+    draft: input.draft ?? false,
+    createdAt: now,
+  };
+
+  const meta: ArticleMeta = {
+    title: article.title,
+    description: article.description,
+    date: article.date,
+    category: article.category,
+    tags: article.tags,
+    draft: article.draft,
+  };
+
+  await env.ARTICLES_KV.put(kvKey(article.type, slug), JSON.stringify(article), { metadata: meta });
 
   return json(
     {
       ok: true,
       slug,
       type: article.type,
-      path,
-      draft: true,
-      commit: commit.sha,
-      message:
-        "Article committed as a draft. It will build on the next deploy and stays hidden in production until you set draft: false.",
+      draft: article.draft,
+      url: `${SITE}/${article.type}/${slug}`,
+      message: article.draft
+        ? "Saved as a hidden draft in KV. It is not served publicly until you set draft: false."
+        : "Published live. It is viewable now at the url below.",
     },
     201,
   );
 }
 
-// --- Helpers ----------------------------------------------------------------
+/** Read one article from KV. Returns null when missing. */
+export async function getArticle(env: Env, type: string, slug: string): Promise<Article | null> {
+  if (!env.ARTICLES_KV) return null;
+  const raw = await env.ARTICLES_KV.get(kvKey(type, slug));
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as Article;
+  } catch {
+    return null;
+  }
+}
+
+/** List published (non-draft) articles, newest first; optionally one type. */
+export async function listArticles(env: Env, type?: string): Promise<Array<ArticleMeta & { type: string; slug: string }>> {
+  if (!env.ARTICLES_KV) return [];
+  const prefix = type ? `post:${type}:` : "post:";
+  const out: Array<ArticleMeta & { type: string; slug: string }> = [];
+  let cursor: string | undefined;
+  do {
+    const list = await env.ARTICLES_KV.list<ArticleMeta>({ prefix, cursor });
+    for (const k of list.keys) {
+      const m = k.metadata;
+      if (!m || m.draft) continue;
+      const [, t, s] = k.name.split(":");
+      out.push({ ...m, type: t, slug: s });
+    }
+    cursor = list.list_complete ? undefined : list.cursor;
+  } while (cursor);
+  out.sort((a, b) => (a.date < b.date ? 1 : -1));
+  return out;
+}
+
+// --- validation / auth helpers ---------------------------------------------
+
+interface ValidInput {
+  type: ContentType;
+  title: string;
+  description: string;
+  body: string;
+  category?: string;
+  tags?: string[];
+  keyConcepts?: string[];
+  date?: string;
+  slug?: string;
+  draft?: boolean;
+}
+
+function validate(p: Record<string, unknown>): { value: ValidInput } | { error: string } {
+  if (!isType(p.type)) return { error: `type must be one of: ${CONTENT_TYPES.join(", ")}` };
+  if (!nonEmptyString(p.title)) return { error: "title is required" };
+  if (!nonEmptyString(p.description)) return { error: "description is required" };
+  if (!nonEmptyString(p.body)) return { error: "body is required" };
+  if (p.tags !== undefined && !isStringArray(p.tags)) return { error: "tags must be an array of strings" };
+  if (p.keyConcepts !== undefined && !isStringArray(p.keyConcepts)) return { error: "keyConcepts must be an array of strings" };
+  if (p.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(p.date))) return { error: "date must be YYYY-MM-DD" };
+  if (p.draft !== undefined && typeof p.draft !== "boolean") return { error: "draft must be a boolean" };
+  if (p.slug !== undefined && (!nonEmptyString(p.slug) || slugify(p.slug) !== p.slug)) {
+    return { error: "slug must be lowercase, hyphen-separated (a-z, 0-9, -)" };
+  }
+  return {
+    value: {
+      type: p.type,
+      title: p.title.trim(),
+      description: p.description.trim(),
+      body: p.body,
+      category: nonEmptyString(p.category) ? p.category.trim() : undefined,
+      tags: isStringArray(p.tags) ? p.tags : undefined,
+      keyConcepts: isStringArray(p.keyConcepts) ? p.keyConcepts : undefined,
+      date: nonEmptyString(p.date) ? p.date : undefined,
+      slug: nonEmptyString(p.slug) ? p.slug : undefined,
+      draft: typeof p.draft === "boolean" ? p.draft : undefined,
+    },
+  };
+}
 
 function isAuthorized(request: Request, expected: string): boolean {
-  const header = request.headers.get("Authorization") || "";
-  const match = header.match(/^Bearer\s+(.+)$/i);
-  const presented = match?.[1]?.trim();
+  const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(.+)$/i);
+  const presented = m?.[1]?.trim();
   if (!presented) return false;
   return timingSafeEqual(presented, expected);
 }
@@ -131,61 +203,8 @@ function timingSafeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-type Validated = { value: ArticlePayload } | { error: string };
-
-function validate(p: Record<string, unknown>): Validated {
-  if (!isType(p.type)) {
-    return { error: `type must be one of: ${CONTENT_TYPES.join(", ")}` };
-  }
-  if (!nonEmptyString(p.title)) return { error: "title is required" };
-  if (!nonEmptyString(p.description)) return { error: "description is required" };
-  if (!nonEmptyString(p.body)) return { error: "body is required" };
-
-  if (p.tags !== undefined && !isStringArray(p.tags)) {
-    return { error: "tags must be an array of strings" };
-  }
-  if (p.keyConcepts !== undefined && !isStringArray(p.keyConcepts)) {
-    return { error: "keyConcepts must be an array of strings" };
-  }
-  if (p.relatedDecisions !== undefined && !isStringArray(p.relatedDecisions)) {
-    return { error: "relatedDecisions must be an array of strings" };
-  }
-  if (p.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(p.date))) {
-    return { error: "date must be in YYYY-MM-DD format" };
-  }
-  if (p.slug !== undefined) {
-    if (!nonEmptyString(p.slug) || slugify(p.slug) !== p.slug) {
-      return { error: "slug must be lowercase, hyphen-separated (a-z, 0-9, -)" };
-    }
-  }
-
-  return {
-    value: {
-      type: p.type,
-      title: p.title.trim(),
-      description: p.description.trim(),
-      body: p.body,
-      category: nonEmptyString(p.category) ? p.category.trim() : undefined,
-      tags: isStringArray(p.tags) ? p.tags : undefined,
-      keyConcepts: isStringArray(p.keyConcepts) ? p.keyConcepts : undefined,
-      difficulty: isDifficulty(p.difficulty) ? p.difficulty : undefined,
-      date: nonEmptyString(p.date) ? p.date : undefined,
-      slug: nonEmptyString(p.slug) ? p.slug : undefined,
-      number: nonEmptyString(p.number) ? p.number.trim() : undefined,
-      status: isStatus(p.status) ? p.status : undefined,
-      relatedDecisions: isStringArray(p.relatedDecisions) ? p.relatedDecisions : undefined,
-    },
-  };
-}
-
 function isType(v: unknown): v is ContentType {
   return typeof v === "string" && (CONTENT_TYPES as readonly string[]).includes(v);
-}
-function isDifficulty(v: unknown): v is ArticlePayload["difficulty"] {
-  return v === "Beginner" || v === "Intermediate" || v === "Advanced";
-}
-function isStatus(v: unknown): v is ArticlePayload["status"] {
-  return v === "Proposed" || v === "Accepted" || v === "Superseded" || v === "Deprecated";
 }
 function nonEmptyString(v: unknown): v is string {
   return typeof v === "string" && v.trim().length > 0;
@@ -193,7 +212,6 @@ function nonEmptyString(v: unknown): v is string {
 function isStringArray(v: unknown): v is string[] {
   return Array.isArray(v) && v.every((x) => typeof x === "string");
 }
-
 function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -202,118 +220,4 @@ function slugify(text: string): string {
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
-
-function filePath(type: ContentType, slug: string): string {
-  return `src/content/${type}/${slug}.mdx`;
-}
-
-function yamlString(value: string): string {
-  return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
-}
-
-function yamlArray(values: string[]): string {
-  return `[${values.map(yamlString).join(", ")}]`;
-}
-
-function buildMdx(a: ArticlePayload, _slug: string): string {
-  const date = a.date || new Date().toISOString().slice(0, 10);
-  const lines: string[] = ["---"];
-  lines.push(`title: ${yamlString(a.title)}`);
-  lines.push(`description: ${yamlString(a.description)}`);
-  lines.push(`date: ${yamlString(date)}`);
-  lines.push(`category: ${yamlString(a.category || "General")}`);
-  lines.push(`tags: ${yamlArray(a.tags ?? [])}`);
-  if (a.keyConcepts && a.keyConcepts.length > 0) {
-    lines.push(`keyConcepts: ${yamlArray(a.keyConcepts)}`);
-  }
-  if (a.difficulty) {
-    lines.push(`difficulty: ${yamlString(a.difficulty)}`);
-  }
-  if (a.type === "adr") {
-    if (a.number) lines.push(`number: ${yamlString(a.number)}`);
-    lines.push(`status: ${yamlString(a.status || "Proposed")}`);
-    if (a.relatedDecisions && a.relatedDecisions.length > 0) {
-      lines.push(`relatedDecisions: ${yamlArray(a.relatedDecisions)}`);
-    }
-  }
-  // Always a draft — this endpoint cannot publish a live article.
-  lines.push("draft: true");
-  lines.push("---");
-  lines.push("");
-  lines.push(a.body.trim());
-  lines.push("");
-  return lines.join("\n");
-}
-
-function base64(input: string): string {
-  const bytes = new TextEncoder().encode(input);
-  let binary = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  }
-  return btoa(binary);
-}
-
-function ghHeaders(token: string): HeadersInit {
-  return {
-    Authorization: `Bearer ${token}`,
-    Accept: "application/vnd.github+json",
-    "User-Agent": USER_AGENT,
-    "X-GitHub-Api-Version": "2022-11-28",
-  };
-}
-
-/** Returns true/false, or null if the check itself failed. */
-async function fileExists(
-  repo: string,
-  branch: string,
-  path: string,
-  token: string,
-): Promise<boolean | null> {
-  const url = `${GITHUB_API}/repos/${repo}/contents/${encodePath(path)}?ref=${encodeURIComponent(branch)}`;
-  const res = await fetch(url, { headers: ghHeaders(token) });
-  if (res.status === 404) return false;
-  if (res.ok) return true;
-  return null;
-}
-
-async function commitFile(
-  repo: string,
-  branch: string,
-  path: string,
-  contents: string,
-  title: string,
-  token: string,
-): Promise<{ ok: true; sha?: string } | { ok: false; detail: string }> {
-  const url = `${GITHUB_API}/repos/${repo}/contents/${encodePath(path)}`;
-  const res = await fetch(url, {
-    method: "PUT",
-    headers: { ...ghHeaders(token), "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message: `content: add draft "${title}" via API`,
-      content: base64(contents),
-      branch,
-    }),
-  });
-  if (!res.ok) {
-    let detail = `GitHub responded ${res.status}`;
-    try {
-      const body = (await res.json()) as { message?: string };
-      if (body?.message) detail = body.message;
-    } catch {
-      /* ignore */
-    }
-    return { ok: false, detail };
-  }
-  const body = (await res.json()) as { commit?: { sha?: string } };
-  return { ok: true, sha: body.commit?.sha };
-}
-
-function encodePath(path: string): string {
-  return path
-    .split("/")
-    .map((segment) => encodeURIComponent(segment))
-    .join("/");
 }

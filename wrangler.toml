@@ -7,14 +7,17 @@ directory = "out"
 binding = "ASSETS"
 not_found_handling = "404-page"
 
+# Instant-publish article store. Articles POST'd to /api/articles live here and
+# are served dynamically at /<type>/<slug> with no rebuild.
+[[kv_namespaces]]
+binding = "ARTICLES_KV"
+id = "4fbd5430b2654d4b904030ea3cc6e79f"
+
 # Secrets (set via `wrangler secret put <NAME>` or the Cloudflare dashboard):
 #   RESEND_API_KEY       email delivery for /api/contact and /api/subscribe
 #   CONTACT_TO_EMAIL      inbox that receives contact form submissions
 #   RESEND_AUDIENCE_ID    newsletter audience for /api/subscribe
 #   TURNSTILE_SECRET_KEY  pairs with NEXT_PUBLIC_TURNSTILE_SITE_KEY (build-time env var)
 #   ARTICLES_API_TOKEN    bearer token callers present to POST /api/articles
-#   GITHUB_TOKEN          fine-grained PAT (Contents: Read & Write) used to commit drafts
-#   GITHUB_REPO           optional "owner/name" override (default bcode73/samsec-portfolio)
-#   GITHUB_BRANCH         optional branch override (default main)
 #
 # See CONTENT_TODO.md for the full pre-launch checklist.
