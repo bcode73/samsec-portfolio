@@ -19,8 +19,8 @@
  *   ANTHROPIC_API_KEY     your Claude API key  (or run `ant auth login`)
  *   ARTICLES_API_TOKEN    the posting token you set on Cloudflare
  *
- * The endpoint always stores articles as draft: true, so nothing goes live
- * until you review it and flip the flag.
+ * Articles publish live instantly (Cloudflare KV); pass nothing special for
+ * that. To stage one hidden instead, the endpoint also accepts "draft": true.
  */
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -153,13 +153,12 @@ async function main() {
     return;
   }
 
-  console.error("Publishing as a draft...");
+  console.error("Publishing...");
   const result = await publish(args, article);
-  console.error("\nPublished as DRAFT:");
-  console.error(`  slug:   ${result.slug}`);
-  console.error(`  path:   ${result.path}`);
-  console.error(`  commit: ${result.commit}`);
-  console.error(`\nReview it, then set draft: false to go live at ${args.site}/${args.type}/${result.slug}`);
+  console.error(`\nPublished${result.draft ? " (draft, hidden)" : " live"}:`);
+  console.error(`  slug: ${result.slug}`);
+  console.error(`  url:  ${result.url}`);
+  if (!result.draft) console.error("\nIt is live now at the url above.");
 }
 
 main().catch((err) => {

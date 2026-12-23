@@ -15,6 +15,7 @@ export interface Article {
   body: string;
   date: string;
   draft: boolean;
+  readingMinutes: number;
   createdAt: string;
 }
 
@@ -26,7 +27,12 @@ interface ArticleMeta {
   date: string;
   category: string;
   tags: string[];
+  readingMinutes: number;
   draft: boolean;
+}
+
+function readingMinutes(body: string): number {
+  return Math.max(1, Math.ceil(body.split(/\s+/).filter(Boolean).length / 200));
 }
 
 const SITE = "https://samsec.com.ng";
@@ -82,6 +88,7 @@ export async function handleArticles(request: Request, env: Env): Promise<Respon
     body: input.body,
     date: input.date || now.slice(0, 10),
     draft: input.draft ?? false,
+    readingMinutes: readingMinutes(input.body),
     createdAt: now,
   };
 
@@ -91,6 +98,7 @@ export async function handleArticles(request: Request, env: Env): Promise<Respon
     date: article.date,
     category: article.category,
     tags: article.tags,
+    readingMinutes: article.readingMinutes,
     draft: article.draft,
   };
 

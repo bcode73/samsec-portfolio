@@ -33,7 +33,7 @@ export default function NotesPage() {
       />
 
       <Section border={false} className="pt-0">
-        <ContentBrowser items={items} categories={categories} />
+        <ContentBrowser items={items} categories={categories} type="notes" />
       </Section>
     </>
   );

@@ -138,7 +138,7 @@ export default function ResearchPage() {
       ) : null}
 
       <Section border={false} className="pt-0">
-        <ContentBrowser items={rest} categories={categories} />
+        <ContentBrowser items={rest} categories={categories} type="research" />
       </Section>
 
       <Section>

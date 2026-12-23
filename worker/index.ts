@@ -5,7 +5,12 @@ import { renderArticlePage } from "./render";
 import { json } from "./utils";
 import type { Env } from "./env";
 
+const SITE = "https://samsec.com.ng";
 const ARTICLE_PATH = new RegExp(`^/(${CONTENT_TYPES.join("|")})/([^/]+)/?$`);
+
+function escapeXml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -35,6 +40,26 @@ export default {
 
     if (url.pathname.startsWith("/api/")) {
       return json({ error: "Not found" }, 404);
+    }
+
+    // Sitemap: merge instantly-published KV articles into the static sitemap
+    // so search engines can discover them.
+    if (request.method === "GET" && url.pathname === "/sitemap.xml") {
+      const assetRes = await env.ASSETS.fetch(request);
+      const xml = await assetRes.text();
+      const items = await listArticles(env);
+      if (!items.length || !xml.includes("</urlset>")) {
+        return new Response(xml, { headers: { "Content-Type": "application/xml" } });
+      }
+      const entries = items
+        .map(
+          (a) =>
+            `<url><loc>${SITE}/${a.type}/${escapeXml(a.slug)}</loc><lastmod>${a.date}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
+        )
+        .join("");
+      return new Response(xml.replace("</urlset>", `${entries}</urlset>`), {
+        headers: { "Content-Type": "application/xml" },
+      });
     }
 
     // Instant articles: a /<type>/<slug> path that lives in KV is rendered

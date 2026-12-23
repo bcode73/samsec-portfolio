@@ -1,32 +1,75 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { ContentCard } from "./ContentCard";
 import { cn } from "@/lib/utils";
-import type { ContentMeta, Difficulty } from "@/lib/content";
+import type { ContentMeta, ContentType, Difficulty } from "@/lib/content";
 
 const DIFFICULTY_ORDER: Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
 
 export function ContentBrowser({
   items,
   categories,
+  type,
 }: {
   items: ContentMeta[];
   categories: string[];
+  type?: ContentType;
 }) {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [activeDifficulty, setActiveDifficulty] = useState<Difficulty | null>(null);
+  const [kvItems, setKvItems] = useState<ContentMeta[]>([]);
+
+  // Pull in instantly-published articles (KV) and merge them with the
+  // statically-built ones, so they appear in the list immediately.
+  useEffect(() => {
+    if (!type) return;
+    let active = true;
+    fetch(`/api/articles?type=${type}`)
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((data: { items?: Array<Record<string, unknown>> }) => {
+        if (!active) return;
+        const mapped: ContentMeta[] = (data.items ?? []).map((a) => ({
+          slug: String(a.slug),
+          type: a.type as ContentType,
+          title: String(a.title),
+          description: String(a.description ?? ""),
+          date: String(a.date ?? ""),
+          tags: Array.isArray(a.tags) ? (a.tags as string[]) : [],
+          category: String(a.category ?? "General"),
+          readingTime: `${Number(a.readingMinutes ?? 1)} min read`,
+          readingMinutes: Number(a.readingMinutes ?? 1),
+        }));
+        setKvItems(mapped);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [type]);
+
+  const allItems = useMemo(() => {
+    const seen = new Set(items.map((i) => `${i.type}/${i.slug}`));
+    const extra = kvItems.filter((i) => !seen.has(`${i.type}/${i.slug}`));
+    return [...extra, ...items].sort((a, b) => (a.date < b.date ? 1 : -1));
+  }, [items, kvItems]);
+
+  const allCategories = useMemo(() => {
+    const set = new Set<string>(categories);
+    for (const i of kvItems) if (i.category) set.add(i.category);
+    return Array.from(set);
+  }, [categories, kvItems]);
 
   const difficulties = useMemo(
-    () => DIFFICULTY_ORDER.filter((level) => items.some((item) => item.difficulty === level)),
-    [items]
+    () => DIFFICULTY_ORDER.filter((level) => allItems.some((item) => item.difficulty === level)),
+    [allItems]
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter((item) => {
+    return allItems.filter((item) => {
       const matchesCategory = !activeCategory || item.category === activeCategory;
       if (!matchesCategory) return false;
       const matchesDifficulty = !activeDifficulty || item.difficulty === activeDifficulty;
@@ -35,7 +78,7 @@ export function ContentBrowser({
       const haystack = `${item.title} ${item.description} ${item.tags.join(" ")}`.toLowerCase();
       return haystack.includes(q);
     });
-  }, [items, query, activeCategory, activeDifficulty]);
+  }, [allItems, query, activeCategory, activeDifficulty]);
 
   return (
     <div>
@@ -65,7 +108,7 @@ export function ContentBrowser({
           >
             All
           </button>
-          {categories.map((category) => (
+          {allCategories.map((category) => (
             <button
               key={category}
               type="button"
@@ -121,7 +164,7 @@ export function ContentBrowser({
       {filtered.length > 0 ? (
         <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item) => (
-            <ContentCard key={item.slug} item={item} />
+            <ContentCard key={`${item.type}-${item.slug}`} item={item} />
           ))}
         </div>
       ) : (
