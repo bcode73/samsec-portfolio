@@ -15,6 +15,8 @@ const staticPaths = [
   "/perspectives",
   "/adr",
   "/projects",
+  "/compare/samsec-ops-vs-termius-blink-shell",
+  "/compare/samsec-agent-vs-traditional-vulnerability-scanners",
   "/open-source",
   "/tools",
   "/speaking",
