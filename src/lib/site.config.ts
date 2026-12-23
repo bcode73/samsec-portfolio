@@ -148,6 +148,10 @@ export const siteConfig = {
       { label: "Projects", href: "/projects" },
       { label: "Open Source", href: "/open-source" },
     ],
+    compare: [
+      { label: "Ops vs. Termius & Blink", href: "/compare/samsec-ops-vs-termius-blink-shell" },
+      { label: "Agent vs. scanners", href: "/compare/samsec-agent-vs-traditional-vulnerability-scanners" },
+    ],
     more: [
       { label: "Trust Center", href: "/trust" },
       { label: "Speaking", href: "/speaking" },

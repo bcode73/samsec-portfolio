@@ -29,6 +29,7 @@ const navItems = [
   { id: "reports", label: "Engagement Reports" },
   { id: "architecture", label: "Architecture" },
   { id: "platforms", label: "Platform Strategy" },
+  { id: "compare", label: "Compare" },
   { id: "roadmap", label: "Roadmap" },
   { id: "audience", label: "Who It's For" },
   { id: "pricing", label: "Pricing" },
@@ -523,6 +524,59 @@ export default function SamSecOpsPage() {
           </Link>
           .
         </p>
+      </Section>
+
+      <Section id="compare">
+        <SectionHeading
+          eyebrow="How It Compares"
+          title="SamSec Ops next to the tools you already know."
+          description="Honest, side-by-side comparisons against the established options, so you can see exactly where SamSec Ops fits and where another tool might serve you better."
+          align="left"
+        />
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <Link
+            href="/compare/samsec-ops-vs-termius-blink-shell"
+            className="group flex flex-col justify-between rounded-2xl border border-ink-100 p-6 transition-colors duration-200 hover:border-ink-300 dark:border-ink-700 dark:hover:border-ink-500"
+          >
+            <div>
+              <span className="font-mono text-[11px] uppercase tracking-wide text-accent-500 dark:text-accent-300">
+                Mobile SSH clients
+              </span>
+              <p className="mt-3 font-display text-xl font-medium text-ink-950 dark:text-white text-balance">
+                SamSec Ops vs. Termius vs. Blink Shell
+              </p>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-500 dark:text-ink-400">
+                How the three iOS terminals compare on AI assistance, built-in security tooling, key
+                storage, platforms, and pricing.
+              </p>
+            </div>
+            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-ink-950 dark:text-white">
+              Read the comparison
+              <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+          <Link
+            href="/compare/samsec-agent-vs-traditional-vulnerability-scanners"
+            className="group flex flex-col justify-between rounded-2xl border border-ink-100 p-6 transition-colors duration-200 hover:border-ink-300 dark:border-ink-700 dark:hover:border-ink-500"
+          >
+            <div>
+              <span className="font-mono text-[11px] uppercase tracking-wide text-accent-500 dark:text-accent-300">
+                Security validation
+              </span>
+              <p className="mt-3 font-display text-xl font-medium text-ink-950 dark:text-white text-balance">
+                SamSec Agent & CLI vs. traditional scanners
+              </p>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-500 dark:text-ink-400">
+                Context-aware, verified security validation versus Nuclei templates and legacy
+                scanners like Nessus and Qualys.
+              </p>
+            </div>
+            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-ink-950 dark:text-white">
+              Read the comparison
+              <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+        </div>
       </Section>
 
       <Section id="roadmap">

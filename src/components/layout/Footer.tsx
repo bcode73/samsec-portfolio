@@ -37,7 +37,7 @@ export function Footer() {
   return (
     <footer className="border-t border-ink-100 dark:border-ink-800 print:hidden">
       <Container size="wide" className="py-16">
-        <div className="grid grid-cols-2 gap-10 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-10 lg:grid-cols-6">
           <div className="col-span-2">
             <Link
               href="/"
@@ -67,6 +67,7 @@ export function Footer() {
 
           <FooterColumn title="Company" links={siteConfig.footerNav.company} />
           <FooterColumn title="Work" links={siteConfig.footerNav.work} />
+          <FooterColumn title="Compare" links={siteConfig.footerNav.compare} />
           <FooterColumn title="More" links={siteConfig.footerNav.more} />
         </div>
 
