@@ -1,5 +1,6 @@
 import { handleContact } from "./contact";
 import { handleSubscribe } from "./subscribe";
+import { handleArticles } from "./articles";
 import { json } from "./utils";
 import type { Env } from "./env";
 
@@ -13,6 +14,10 @@ export default {
 
     if (request.method === "POST" && url.pathname === "/api/subscribe") {
       return handleSubscribe(request, env);
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/articles") {
+      return handleArticles(request, env);
     }
 
     if (url.pathname.startsWith("/api/")) {
