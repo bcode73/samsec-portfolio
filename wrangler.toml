@@ -12,5 +12,9 @@ not_found_handling = "404-page"
 #   CONTACT_TO_EMAIL      inbox that receives contact form submissions
 #   RESEND_AUDIENCE_ID    newsletter audience for /api/subscribe
 #   TURNSTILE_SECRET_KEY  pairs with NEXT_PUBLIC_TURNSTILE_SITE_KEY (build-time env var)
+#   ARTICLES_API_TOKEN    bearer token callers present to POST /api/articles
+#   GITHUB_TOKEN          fine-grained PAT (Contents: Read & Write) used to commit drafts
+#   GITHUB_REPO           optional "owner/name" override (default bcode73/samsec-portfolio)
+#   GITHUB_BRANCH         optional branch override (default main)
 #
 # See CONTENT_TODO.md for the full pre-launch checklist.
