@@ -6,6 +6,11 @@ main = "worker/index.ts"
 directory = "out"
 binding = "ASSETS"
 not_found_handling = "404-page"
+# /sitemap.xml exists as a static file, so Cloudflare would serve it directly
+# and skip the Worker. Force the Worker to run first for it so we can merge in
+# instantly-published (KV) article URLs; the Worker still reads the static file
+# via the ASSETS binding.
+run_worker_first = ["/sitemap.xml"]
 
 # Instant-publish article store. Articles POST'd to /api/articles live here and
 # are served dynamically at /<type>/<slug> with no rebuild.
