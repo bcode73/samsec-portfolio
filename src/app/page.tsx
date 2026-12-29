@@ -15,7 +15,7 @@ import { NewsletterAndContact } from "@/components/home/NewsletterAndContact";
 export const metadata = buildMetadata({
   title: "Samuel Omobusuyi, AI Security Engineer & Founder, SamSec",
   description:
-    "Samuel Omobusuyi is an AI Security Engineer, Security Researcher, and Founder. He builds AI-powered security products through SamSec.",
+    "Samuel Omobusuyi is a penetration tester and security researcher building AI-powered offensive security tooling through SamSec.",
   path: "/",
 });
 

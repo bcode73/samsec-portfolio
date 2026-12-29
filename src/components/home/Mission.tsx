@@ -4,8 +4,8 @@ export function Mission() {
   return (
     <Section>
       <SectionHeading
-        title="Software built for how security work actually happens."
-        description="SamSec builds software that solves real security problems, not research for its own sake: automating the security operations work that still gets done by hand, speeding up vulnerability discovery with AI-assisted tooling, and helping teams keep up as AI changes what attackers are capable of, including the ones who can't currently afford advanced security capability."
+        title="Offensive security tooling, built for how the work actually happens."
+        description="SamSec builds offensive security tooling that solves real problems, not research for its own sake: speeding up vulnerability discovery and exploitation with AI-assisted tooling, automating the operations work that still gets done by hand, and putting advanced offensive capability within reach of teams who could never afford it."
       />
     </Section>
   );
